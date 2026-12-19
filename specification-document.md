@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2 |
+| Version | 0.3 |
 | Status | Draft |
 | Last updated | 2026-12-17 |
 | Owner | Felix |
@@ -35,7 +35,19 @@ MoneyMy is a portfolio project for a cloud engineer application (Azure/AWS, Terr
 | FinOps | Cloud financial operations / cost accountability practice |
 
 ## 3. Tech Stack
-TODO.
+
+| Layer | Choice | Rationale |
+|---|---|---|
+| Cloud provider | AWS (specific services TBD) | Target is learning cloud and AWS is best for my budget (0$) |
+| Backend | Java 21, Spring Boot, Gradle | Already used it; provides capabilities like Spring Security which enhance the security in a banking app |
+| Frontend | React + TypeScript | Familiar with the technology; works well |
+| Database | PostgreSQL |  |
+| Reverse proxy | Traefik | Already used it; has all needed capabilities |
+| Messaging | SQS, with ElasticMQ for local emulation | Cheaper and simpler than alternatives on AWS |
+| Infrastructure as Code | Terraform | Already required by NFR-12 |
+| Container orchestration | Kubernetes/Docker(local) | Already required by NFR-13 |
+| CI/CD platform | TBD | Must satisfy NFR-11 (zero-manual-step deploys) |
+
 
 ## 4. Functional Requirements
 
