@@ -70,11 +70,10 @@ MoneyMy is a portfolio project for a cloud engineer application (Azure/AWS, Terr
 | FR-14 | The system should require users to authenticate before performing any transaction. |
 | FR-15 | The system should credit a user's balance only after the external payment provider confirms the top-up succeeded. |
 | FR-16 | The system should keep balances correct and consistent for an account receiving a high volume of concurrent incoming transfers. |
-| FR-17 | The system should allow a user to register a device to receive push notifications. |
-| FR-18 | The system should deliver a push notification to a user's registered device(s) when a notification is created for them. |
-| FR-19 | The system should allow a user to issue a virtual card linked to an account. |
-| FR-20 | The system should allow a user to make a payment with a card, debiting the linked account. |
-| FR-21 | The system should decline a card payment that would overdraw the linked account. |
+| FR-17 | The system should deliver a push notification to a user's registered device(s) when a notification is created for them. |
+| FR-18 | The system should allow a user to issue a virtual card linked to an account. |
+| FR-19 | The system should allow a user to make a payment with a card, debiting the linked account. |
+| FR-20 | The system should decline a card payment that would overdraw the linked account. |
 
 ## 5. Non-Functional Requirements
 
@@ -266,4 +265,42 @@ erDiagram
         boolean read
         timestamp created_at
     }
+```
+
+## 8. Architecture Overview
+
+Four services, each with its own database (no shared DB, no cross-service joins):
+- **User Service** — identity, authentication, devices.
+- **Banking Service** — accounts (metadata only — see Section 7) and cards.
+- **Notification Service** — notifications and push delivery.
+- **Transaction Service** — the ledger (`LEDGER_TRANSACTIONS` + `LEDGER_ENTRIES`); the source of truth for balance.
+
+Client traffic (web and mobile) enters through **Traefik**, acting as reverse proxy/gateway, which routes to User, Banking, and Notification. Transaction Service is not exposed externally — it's reachable only from Banking, and only internally.
+
+Banking and Transaction talk over **synchronous gRPC** for the latency-critical path: card authorization (balance check-and-reserve, within the NFR-17 window) and registering a completed transaction against an account. Everything else — notification fan-out, device-replica updates, cross-service event propagation — goes over an **asynchronous message bus (SQS / RabbitMQ)**, fed by each service's own outbox.
+
+```mermaid
+flowchart TB
+    Web[Web Client] --> Gateway
+    Mobile[Mobile Client] --> Gateway
+    Gateway[Traefik - Reverse Proxy / Gateway]
+
+    Gateway --> UserSvc[User Service]
+    Gateway --> BankingSvc[Banking Service]
+    Gateway ~~~ TxnSvc[Transaction Service]
+    Gateway --> NotifSvc[Notification Service]
+
+    BankingSvc --- Sync([gRPC sync])
+    TxnSvc --- Sync
+
+    UserSvc ---> UserDB[(User DB)]
+    BankingSvc ---> BankingDB[(Banking DB)]
+    TxnSvc ---> TxnDB[(Transaction / Ledger DB)]
+    NotifSvc ---> NotifDB[(Notification DB)]
+
+    Queue[["Message Bus: SQS / RabbitMQ"]]
+    UserSvc -->|events| Queue
+    BankingSvc -->|events| Queue
+    TxnSvc -->|events| Queue
+    NotifSvc -->|events| Queue
 ```
