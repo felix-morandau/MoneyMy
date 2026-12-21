@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3 |
+| Version | 0.4 |
 | Status | Draft |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-21 |
 | Owner | Felix |
 
 ## 2. Introduction
