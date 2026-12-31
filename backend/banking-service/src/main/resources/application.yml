@@ -1,0 +1,21 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: banking-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/banking_db
+    username: banking_service
+    password: changeme
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus

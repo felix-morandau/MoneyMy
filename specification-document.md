@@ -39,7 +39,7 @@ MoneyMy is a portfolio project for a cloud engineer application (Azure/AWS, Terr
 | Layer | Choice | Rationale |
 |---|---|---|
 | Cloud provider | AWS (specific services TBD) | Target is learning cloud and AWS is best for my budget (0$) |
-| Backend | Java 21, Spring Boot, Gradle | Already used it; provides capabilities like Spring Security which enhance the security in a banking app |
+| Backend | Java 25, Spring Boot, Gradle (Kotlin DSL) | Already used it; provides capabilities like Spring Security which enhance the security in a banking app |
 | Frontend | React + TypeScript | Familiar with the technology; works well |
 | Database | PostgreSQL |  |
 | Reverse proxy | Traefik | Already used it; has all needed capabilities |
@@ -213,6 +213,14 @@ erDiagram
         uuid id PK
         string email
         string password_hash
+        string username
+        string first_name
+        string last_name
+        date date_of_birth
+        string country "ISO 3166-1 alpha-2"
+        string theme "LIGHT, DARK, SYSTEM"
+        string preferred_currency "ISO 4217, display only"
+        string language "EN, RO, DE, FR, ES"
         timestamp created_at
     }
     DEVICES {

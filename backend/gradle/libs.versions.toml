@@ -1,0 +1,12 @@
+[versions]
+java = "25"
+springBoot = "4.2.1"
+springDependencyManagement = "1.1.7"
+lombok = "1.18.42"
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
+
+[libraries]
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
